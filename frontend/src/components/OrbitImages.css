@@ -1,0 +1,73 @@
+.orbit-images-wrapper {
+    position: relative;
+    width: 100%;
+    height: 420px;
+    margin: 0 auto;
+    overflow: hidden;
+  }
+  
+  .orbit-tilt {
+    position: absolute;
+    inset: 0;
+    transform: rotate(var(--orbit-tilt, -8deg));
+  }
+  
+  .orbit-ring {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  
+  .orbit-item {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    offset-anchor: center;
+    offset-rotate: 0deg;
+    animation-name: orbit-move;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    background: #111827;
+  }
+  
+  .orbit-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  
+  .orbit-center {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 2;
+    width: min(16rem, 70%);
+    text-align: center;
+    pointer-events: none;
+  }
+  
+  @keyframes orbit-move {
+    from { offset-distance: 0%; }
+    to { offset-distance: 100%; }
+  }
+  
+  @media (prefers-reduced-motion: reduce) {
+    .orbit-item {
+      animation: none;
+    }
+  }
+  
+  @media (max-width: 640px) {
+    .orbit-images-wrapper {
+      height: 320px;
+    }
+  }
