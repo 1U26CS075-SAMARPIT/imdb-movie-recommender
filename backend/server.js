@@ -57,9 +57,6 @@ db.query('SELECT 1', (err) => {
     }
     library = discovery.prepareCatalog(rows);
     console.log(`Read ${library.films.length} films`);
-    app.listen(PORT, () => {
-      console.log(`Server running on port ${PORT}`);
-    });
   });
 });
 

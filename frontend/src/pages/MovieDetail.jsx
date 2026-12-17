@@ -1,14 +1,21 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import MovieCard from '../components/MovieCard';
+import { motion } from 'framer-motion';
+
+function toHDPoster(url) {
+  if (!url) return '/placeholder-movie.svg';
+  return url.replace(/\._V1_.*?\./, '._V1_QL75_UX1000_.');
+}
 
 function MovieDetail() {
   const { id } = useParams();
   const [movie, setMovie] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [showTrailer, setShowTrailer] = useState(false);
 
   useEffect(() => {
+    window.scrollTo(0, 0);
     fetch(`/api/movies/${id}`)
       .then(res => {
         if (!res.ok) throw new Error('Network response was not ok');
@@ -19,7 +26,6 @@ function MovieDetail() {
         setLoading(false);
       })
       .catch(err => {
-        console.error('Error fetching movie:', err);
         setError('Failed to load movie details.');
         setLoading(false);
       });
@@ -27,70 +33,138 @@ function MovieDetail() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <span className="text-gray-600">Loading movie details...</span>
+      <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center">
+        <div className="text-[#c5a059] font-cinematic tracking-widest animate-pulse uppercase">Retrieving HD Records...</div>
       </div>
     );
   }
 
-  if (error) {
+  if (error || !movie) {
     return (
-      <div className="min-h-screen bg-gray-50 text-gray-900">
-        <div className="p-8 text-center">
-          <h1 className="text-2xl font-bold text-red-600 mb-4">Error</h1>
-          <p>{error}</p>
-          <Link to="/" className="text-indigo-600 hover:text-indigo-800">Go back home</Link>
-        </div>
+      <div className="min-h-screen bg-[#0a0a0a] text-[#e6d5b8] flex flex-col items-center justify-center p-8">
+        <h1 className="text-4xl font-cinematic mb-4">RECORD MISSING</h1>
+        <p className="text-[#888] font-serif italic mb-8">The archives have no record of this masterpiece.</p>
+        <Link to="/" className="text-[#c5a059] font-cinematic border-b border-[#c5a059] pb-1 hover:text-white hover:border-white transition-colors">Return to Library</Link>
       </div>
     );
   }
 
-  if (!movie) {
-    return (
-      <div className="min-h-screen bg-gray-50 text-gray-900">
-        <div className="p-8 text-center">
-          <h1 className="text-2xl font-bold text-gray-600">Movie Not Found</h1>
-          <p>The movie you requested could not be found.</p>
-          <Link to="/" className="text-indigo-600 hover:text-indigo-800">Go back home</Link>
-        </div>
-      </div>
-    );
-  }
+  const trailerSearchQuery = encodeURIComponent(`${movie.title} ${movie.release_year || ''} official trailer`);
+  const hdPoster = toHDPoster(movie.poster_link);
 
   return (
-    <div className="min-h-screen bg-gray-50 text-gray-900">
-      <div className="max-w-4xl mx-auto p-6">
-        <div className="grid lg:grid-cols-2 gap-8 items-center">
-          <div>
-            <h1 className="text-4xl font-bold text-gray-900 mb-4">
-              {movie.title}
-            </h1>
-            <div className="flex items-baseline gap-2 mb-6">
-              <span className="text-indigo-600 font-medium text-5xl">{movie.rating}</span>
-              <span className="text-gray-400 text-base">/ 10</span>
-              <span className="text-gray-500 text-sm ml-2">{movie.release_year || 'Unknown year'}</span>
-            </div>
-            <p className="text-gray-600 text-lg mb-6">{movie.overview || 'No overview available'}</p>
-            <div className="grid grid-cols-2 gap-4 mb-8">
-              <div>
-                <p className="text-sm text-gray-500">Runtime</p>
-                <p className="text-3xl font-bold">{movie.runtime} min</p>
-              </div>
-              <div>
-                <p className="text-sm text-gray-500">Genre</p>
-                <p className="text-lg">{movie.genre}</p>
-              </div>
-            </div>
-            <div>
-              <p className="text-sm text-gray-500">Director</p>
-              <p className="text-lg">{movie.director || 'Unknown'}</p>
-            </div>
-            <div>
-              <p className="text-sm text-gray-500">Stars</p>
-              <p className="text-lg">{movie.starring || 'Unknown'}</p>
-            </div>
+    <div className="min-h-screen bg-[#0a0a0a] text-[#e6d5b8]">
+      {/* Hero Section with Large Image Backdrop or Embedded YouTube Trailer */}
+      <div className="relative h-[75vh] w-full overflow-hidden border-b border-[#222]">
+        {showTrailer ? (
+          <div className="absolute inset-0 z-20 bg-black">
+            <iframe
+              src={`https://www.youtube-nocookie.com/embed?listType=search&list=${trailerSearchQuery}&autoplay=1`}
+              title={`${movie.title} Trailer`}
+              className="w-full h-full border-0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+            />
+            <button
+              onClick={() => setShowTrailer(false)}
+              className="absolute top-6 right-6 z-30 bg-[#8b0000] text-white px-4 py-2 font-cinematic text-xs tracking-widest hover:bg-red-700 transition-colors shadow-lg"
+            >
+              CLOSE TRAILER [X]
+            </button>
           </div>
-          <MovieCard movie={movie} className="mt-0" />
+        ) : (
+          <>
+            <img
+              src={hdPoster}
+              alt={movie.title}
+              className="absolute inset-0 w-full h-full object-cover grayscale-[20%] blur-[2px] opacity-35 scale-105"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/60 to-transparent" />
+
+            <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-6 mt-12">
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.8 }}
+              >
+                <span className="text-[#c5a059] tracking-[0.4em] uppercase text-xs font-cinematic block mb-4">
+                  Master Archive • HD Record #{movie.id}
+                </span>
+                <h1 className="text-5xl md:text-7xl font-cinematic font-bold mb-6 drop-shadow-2xl">{movie.title}</h1>
+
+                <div className="flex items-center justify-center gap-8 text-[#888] font-cinematic text-sm tracking-widest mb-8">
+                  <span className="flex items-center gap-2"><span className="text-[#c5a059]">★</span> {movie.rating} / 10</span>
+                  <span>{movie.release_year}</span>
+                  <span>{movie.runtime} MIN</span>
+                </div>
+
+                <button
+                  onClick={() => setShowTrailer(true)}
+                  className="bg-[#8b0000] hover:bg-[#a00000] text-[#e6d5b8] border border-[#c5a059]/40 px-8 py-3.5 font-cinematic text-xs tracking-[0.2em] uppercase transition-all duration-300 shadow-2xl flex items-center gap-3 mx-auto group"
+                >
+                  <span className="text-base group-hover:scale-125 transition-transform">▶</span> PLAY OFFICIAL YOUTUBE TRAILER
+                </button>
+              </motion.div>
+            </div>
+          </>
+        )}
+      </div>
+
+      {/* Content Details */}
+      <div className="max-w-6xl mx-auto px-6 py-20">
+        <div className="grid md:grid-cols-12 gap-16">
+          <div className="md:col-span-4">
+            <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.2 }}
+              className="sticky top-24"
+            >
+              <img
+                src={hdPoster}
+                alt={movie.title}
+                className="w-full aspect-[2/3] object-cover border-2 border-[#c5a059]/50 shadow-2xl"
+              />
+              <div className="mt-8 pt-8 border-t border-[#222]">
+                <p className="text-[10px] font-cinematic uppercase tracking-[0.2em] text-[#c5a059] mb-4">Directed By</p>
+                <p className="text-lg font-serif italic text-[#e6d5b8] mb-8">{movie.director || 'Unknown Author'}</p>
+
+                <p className="text-[10px] font-cinematic uppercase tracking-[0.2em] text-[#c5a059] mb-4">Starring Cast</p>
+                <p className="text-base font-serif italic text-[#888] leading-relaxed">{movie.starring || 'N/A'}</p>
+              </div>
+            </motion.div>
+          </div>
+
+          <div className="md:col-span-8">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.4 }}
+            >
+              <h2 className="text-[10px] font-cinematic uppercase tracking-[0.3em] text-[#c5a059] mb-6">Archive Synopsis</h2>
+              <p className="text-2xl font-serif italic text-[#e6d5b8] leading-relaxed mb-12">
+                "{movie.overview || 'No overview has been entered into the records.'}"
+              </p>
+
+              <div className="grid sm:grid-cols-2 gap-12 pt-12 border-t border-[#222]">
+                <div>
+                  <h3 className="text-[10px] font-cinematic uppercase tracking-[0.2em] text-[#c5a059] mb-4">Genre Class</h3>
+                  <div className="flex flex-wrap gap-2">
+                    {movie.genre?.split(',').map(g => (
+                      <span key={g} className="px-3 py-1.5 border border-[#333] text-xs font-cinematic text-[#888]">{g.trim()}</span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex flex-col justify-center">
+                  <Link to="/" className="inline-flex items-center gap-4 text-sm font-cinematic text-[#c5a059] group">
+                    <span className="w-12 h-[1px] bg-[#c5a059] group-hover:w-16 transition-all"></span>
+                    RETURN TO VAULT
+                  </Link>
+                </div>
+              </div>
+            </motion.div>
+          </div>
         </div>
       </div>
     </div>
