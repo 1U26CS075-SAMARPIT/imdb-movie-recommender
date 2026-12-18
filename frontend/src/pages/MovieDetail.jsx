@@ -4,7 +4,8 @@ import { motion } from 'framer-motion';
 
 function toHDPoster(url) {
   if (!url) return '/placeholder-movie.svg';
-  return url.replace(/\._V1_.*?\./, '._V1_QL75_UX1000_.');
+  // Better HD scaling
+  return url.replace(/\._V1_.*?\./, '._V1_QL75_UX2000_CR0,0,2000,1000_.');
 }
 
 function MovieDetail() {
@@ -49,7 +50,32 @@ function MovieDetail() {
     );
   }
 
-  const trailerSearchQuery = encodeURIComponent(`${movie.title} ${movie.release_year || ''} official trailer`);
+  // Curated fallback or direct embed IDs for popular masterpieces to ensure 100% reliability
+  const TRAILER_MAP = {
+    'The Godfather': 'sY1S34973zA',
+    'The Dark Knight': 'EXeTwQWrcwY',
+    'Inception': 'YoHD9XEInc0',
+    'Interstellar': 'zSWdZVtXT7E',
+    'Pulp Fiction': 's7EdQ4FqbhY',
+    'Fight Club': 'qtRKdVHc-cE',
+    'Forrest Gump': 'bLvqoHBptjg',
+    'The Matrix': 'vKQi3bBA1y8',
+    'GoodFellas': 'qo5jJpHtI1Y',
+    'Se7en': 'znmZoVkCjpI',
+    'Sen To Chihiro No Kamikakushi': 'ByXuk9QqQkk',
+    'Spirited Away': 'ByXuk9QqQkk',
+    'Parasite': '5xH0HfJHsaY',
+    'Gladiator': 'owK1qxDselE',
+    'The Lord of the Rings: The Fellowship of the Ring': 'V75dMMIW2B4',
+    'The Lord of the Rings: The Return of the King': 'r5X-hFf6Bwo',
+    'Star Wars: Episode V - The Empire Strikes Back': 'JNwNXF9Y6kY',
+    'Schindler\'s List': 'gG22XNhtnoY',
+  };
+
+  const curatedKey = Object.keys(TRAILER_MAP).find(k => movie.title.toLowerCase().includes(k.toLowerCase()));
+  const trailerEmbedUrl = curatedKey
+    ? `https://www.youtube-nocookie.com/embed/${TRAILER_MAP[curatedKey]}?autoplay=1&modestbranding=1&rel=0`
+    : `https://www.youtube-nocookie.com/embed?listType=search&list=${encodeURIComponent(movie.title + ' ' + (movie.release_year || '') + ' official trailer')}&autoplay=1`;
   const hdPoster = toHDPoster(movie.poster_link);
 
   return (
@@ -59,7 +85,7 @@ function MovieDetail() {
         {showTrailer ? (
           <div className="absolute inset-0 z-20 bg-black">
             <iframe
-              src={`https://www.youtube-nocookie.com/embed?listType=search&list=${trailerSearchQuery}&autoplay=1`}
+              src={trailerEmbedUrl}
               title={`${movie.title} Trailer`}
               className="w-full h-full border-0"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
@@ -74,14 +100,16 @@ function MovieDetail() {
           </div>
         ) : (
           <>
-            <img
-              src={hdPoster}
-              alt={movie.title}
-              className="absolute inset-0 w-full h-full object-cover grayscale-[20%] blur-[2px] opacity-35 scale-105"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/60 to-transparent" />
+            <div className="absolute inset-0 z-0">
+              <img
+                src={hdPoster}
+                alt={movie.title}
+                className="w-full h-full object-cover grayscale-[20%] blur-[2px] opacity-35 scale-105"
+              />
+            </div>
+            <div className="absolute inset-0 z-10 bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/60 to-transparent" />
 
-            <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-6 mt-12">
+            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center text-center p-6 mt-12">
               <motion.div
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}

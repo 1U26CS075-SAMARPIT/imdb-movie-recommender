@@ -4,12 +4,12 @@ import { Float, Html } from '@react-three/drei';
 import * as THREE from 'three';
 
 const DEFAULT_POSTERS = [
-  { title: 'The Godfather', poster: 'https://m.media-amazon.com/images/M/MV5BM2MyNjYxNmUtYTAwNi00MTYxLWJmNWYtYzZlODY3ZTk3OTFlXkEyXkFqcGdeQXVyNzkwMDEwNWU@._V1_QL75_UX500_CR0,0,500,740_.jpg' },
-  { title: 'The Dark Knight', poster: 'https://m.media-amazon.com/images/M/MV5BMTMxNTMwODM0NF5BMl5BanBnXkFtZTcwODAyMTk2Mw@@._V1_QL75_UX500_CR0,0,500,740_.jpg' },
-  { title: 'Inception', poster: 'https://m.media-amazon.com/images/M/MV5BMjAxMzY3NjcxNF5BMl5BanBnXkFtZTcwNTI5OTM0Mw@@._V1_QL75_UX500_CR0,0,500,740_.jpg' },
-  { title: 'Interstellar', poster: 'https://m.media-amazon.com/images/M/MV5BZjdkOTU3MDktN2IxOS00OGEyLWFmMjktY2FiMmZkNWIyODZiXkEyXkFqcGdeQXVyMTMxODk2OTU@._V1_QL75_UX500_CR0,0,500,740_.jpg' },
-  { title: 'Fight Club', poster: 'https://m.media-amazon.com/images/M/MV5BOTgyOGQ1NDItNGU3NG00MjQ5LTlhMjktNjEwY2Q2NjY1MzAwXkEyXkFqcGdeQXVyMjUzOTY1NTc@._V1_QL75_UX500_CR0,0,500,740_.jpg' },
-  { title: 'Pulp Fiction', poster: 'https://m.media-amazon.com/images/M/MV5BNGNhMDIzZTUtNTBlZi00MTRlLWFjM2ItYzViMjE3YzI5MjljXkEyXkFqcGdeQXVyNzkwMDEwNWU@._V1_QL75_UX500_CR0,0,500,740_.jpg' }
+  { title: 'The Godfather', poster: 'https://m.media-amazon.com/images/M/MV5BM2MyNjYxNmUtYTAwNi00MTYxLWJmNWYtYzZlODY3ZTk3OTFlXkEyXkFqcGdeQXVyNzkwMDEwNWU@._V1_QL75_UX1000_CR0,0,1000,1480_.jpg' },
+  { title: 'The Dark Knight', poster: 'https://m.media-amazon.com/images/M/MV5BMTMxNTMwODM0NF5BMl5BanBnXkFtZTcwODAyMTk2Mw@@._V1_QL75_UX1000_CR0,0,1000,1480_.jpg' },
+  { title: 'Inception', poster: 'https://m.media-amazon.com/images/M/MV5BMjAxMzY3NjcxNF5BMl5BanBnXkFtZTcwNTI5OTM0Mw@@._V1_QL75_UX1000_CR0,0,1000,1480_.jpg' },
+  { title: 'Interstellar', poster: 'https://m.media-amazon.com/images/M/MV5BZjdkOTU3MDktN2IxOS00OGEyLWFmMjktY2FiMmZkNWIyODZiXkEyXkFqcGdeQXVyMTMxODk2OTU@._V1_QL75_UX1000_CR0,0,1000,1480_.jpg' },
+  { title: 'Fight Club', poster: 'https://m.media-amazon.com/images/M/MV5BOTgyOGQ1NDItNGU3NG00MjQ5LTlhMjktNjEwY2Q2NjY1MzAwXkEyXkFqcGdeQXVyMjUzOTY1NTc@._V1_QL75_UX1000_CR0,0,1000,1480_.jpg' },
+  { title: 'Pulp Fiction', poster: 'https://m.media-amazon.com/images/M/MV5BNGNhMDIzZTUtNTBlZi00MTRlLWFjM2ItYzViMjE3YzI5MjljXkEyXkFqcGdeQXVyNzkwMDEwNWU@._V1_QL75_UX1000_CR0,0,1000,1480_.jpg' }
 ];
 
 function PosterRing({ movies = [] }) {
